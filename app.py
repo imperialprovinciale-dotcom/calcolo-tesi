@@ -2,6 +2,8 @@ import fitz  # PyMuPDF
 from PIL import Image, ImageChops
 import io
 import os
+import tempfile
+import uuid
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 
@@ -59,7 +61,8 @@ CORS(app)
 def calcola():
     if 'file' not in request.files: return jsonify({"errore": "Nessun file caricato"}), 400
     file = request.files['file']
-    temp_path = f"temp_{os.getpid()}_{os.path.basename(file.filename or 'tesi.pdf')}"
+    # nome unico per ogni richiesta: due clienti con lo stesso "Tesi.pdf" non si mischiano mai
+    temp_path = os.path.join(tempfile.gettempdir(), f"tesi_{uuid.uuid4().hex}.pdf")
     file.save(temp_path)
     try: risultato = analyze_pdf(temp_path)
     except Exception as e: return jsonify({"errore": str(e)}), 500
