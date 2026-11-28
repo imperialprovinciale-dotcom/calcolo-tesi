@@ -42,6 +42,7 @@ def analyze_pdf(pdf_path):
                 color_page_numbers.append(page_num + 1)
             pix = None
             img.close()
+            fitz.TOOLS.store_shrink(100)  # svuota la cache di MuPDF: con piu' lavoratori la memoria resta bassa
         totale = len(doc)
     finally:
         doc.close()
